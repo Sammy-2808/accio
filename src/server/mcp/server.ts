@@ -213,16 +213,16 @@ export function buildTwiggyMcpServer(
       description:
         "Search open restaurants in the user's city along with their safe matching dishes and dish IDs. Unsafe dishes for the user's diet or allergens are hidden and summarized in `excluded`. Use this first for most food queries, then call add_to_cart with a chosen dish_id.",
       inputSchema: z.object({
-        query: z.string().optional().describe("Dish name, cuisine, or restaurant keyword."),
-        cuisine: z.string().optional().describe("Cuisine filter such as South Indian, Chinese, Biryani, Desserts."),
-        diet: DietEnum.optional().describe("Stricter diet filter (jain, veg, eggetarian, nonveg). Cannot loosen profile diet."),
-        exclude_allergens: z.array(z.string()).optional().describe("Additional allergens to exclude beyond user profile."),
-        max_price: z.number().positive().optional().describe("Maximum dish price in INR."),
-        min_rating: z.number().min(0).max(5).optional().describe("Minimum restaurant rating (0 to 5)."),
-        max_eta_min: z.number().int().positive().optional().describe("Maximum delivery ETA in minutes."),
-        min_spice: z.number().int().min(0).max(5).optional().describe("Minimum spice level (0 to 5)."),
-        max_spice: z.number().int().min(0).max(5).optional().describe("Maximum spice level (0 to 5)."),
-        limit: z.number().int().min(1).max(25).optional().describe("Max restaurants to return (default 10, max 25)."),
+        query: z.string().nullish().describe("Dish name, cuisine, or restaurant keyword."),
+        cuisine: z.string().nullish().describe("Cuisine filter such as South Indian, Chinese, Biryani, Desserts."),
+        diet: DietEnum.nullish().describe("Stricter diet filter (jain, veg, eggetarian, nonveg). Cannot loosen profile diet."),
+        exclude_allergens: z.array(z.string()).nullish().describe("Additional allergens to exclude beyond user profile."),
+        max_price: z.number().positive().nullish().describe("Maximum dish price in INR."),
+        min_rating: z.number().min(0).max(5).nullish().describe("Minimum restaurant rating (0 to 5)."),
+        max_eta_min: z.number().int().positive().nullish().describe("Maximum delivery ETA in minutes."),
+        min_spice: z.number().int().min(0).max(5).nullish().describe("Minimum spice level (0 to 5)."),
+        max_spice: z.number().int().min(0).max(5).nullish().describe("Maximum spice level (0 to 5)."),
+        limit: z.number().int().min(1).max(25).nullish().describe("Max restaurants to return (default 10, max 25)."),
       }),
       outputSchema: SearchOutputSchema,
       annotations: {
@@ -237,16 +237,16 @@ export function buildTwiggyMcpServer(
         const result = await searchRestaurants(
           userId,
           {
-            query: args.query,
-            cuisine: args.cuisine,
-            diet: args.diet,
-            excludeAllergens: args.exclude_allergens,
-            maxPriceInr: args.max_price,
-            minRating: args.min_rating,
-            maxEtaMin: args.max_eta_min,
-            minSpice: args.min_spice,
-            maxSpice: args.max_spice,
-            limit: args.limit,
+            query: args.query ?? undefined,
+            cuisine: args.cuisine ?? undefined,
+            diet: args.diet ?? undefined,
+            excludeAllergens: args.exclude_allergens ?? undefined,
+            maxPriceInr: args.max_price ?? undefined,
+            minRating: args.min_rating ?? undefined,
+            maxEtaMin: args.max_eta_min ?? undefined,
+            minSpice: args.min_spice ?? undefined,
+            maxSpice: args.max_spice ?? undefined,
+            limit: args.limit ?? undefined,
           },
           clock
         );
@@ -265,14 +265,14 @@ export function buildTwiggyMcpServer(
         "Fetch a specific restaurant's safe menu and dish IDs by restaurant_id, hiding dishes that violate diet or allergen rules under `excluded`. Use when inspecting a known restaurant before calling add_to_cart.",
       inputSchema: z.object({
         restaurant_id: z.string().min(1).describe("Restaurant ID (e.g., R001)."),
-        query: z.string().optional().describe("Optional dish name filter."),
-        diet: DietEnum.optional().describe("Stricter diet filter."),
-        exclude_allergens: z.array(z.string()).optional().describe("Additional allergens to exclude."),
-        max_price: z.number().positive().optional().describe("Maximum dish price in INR."),
-        min_rating: z.number().min(0).max(5).optional().describe("Minimum dish rating."),
-        max_eta_min: z.number().int().positive().optional().describe("Maximum ETA in minutes."),
-        min_spice: z.number().int().min(0).max(5).optional().describe("Minimum spice level (0 to 5)."),
-        max_spice: z.number().int().min(0).max(5).optional().describe("Maximum spice level (0 to 5)."),
+        query: z.string().nullish().describe("Optional dish name filter."),
+        diet: DietEnum.nullish().describe("Stricter diet filter."),
+        exclude_allergens: z.array(z.string()).nullish().describe("Additional allergens to exclude."),
+        max_price: z.number().positive().nullish().describe("Maximum dish price in INR."),
+        min_rating: z.number().min(0).max(5).nullish().describe("Minimum dish rating."),
+        max_eta_min: z.number().int().positive().nullish().describe("Maximum ETA in minutes."),
+        min_spice: z.number().int().min(0).max(5).nullish().describe("Minimum spice level (0 to 5)."),
+        max_spice: z.number().int().min(0).max(5).nullish().describe("Maximum spice level (0 to 5)."),
       }),
       outputSchema: MenuOutputSchema,
       annotations: {
@@ -288,14 +288,14 @@ export function buildTwiggyMcpServer(
           userId,
           args.restaurant_id,
           {
-            query: args.query,
-            diet: args.diet,
-            excludeAllergens: args.exclude_allergens,
-            maxPriceInr: args.max_price,
-            minRating: args.min_rating,
-            maxEtaMin: args.max_eta_min,
-            minSpice: args.min_spice,
-            maxSpice: args.max_spice,
+            query: args.query ?? undefined,
+            diet: args.diet ?? undefined,
+            excludeAllergens: args.exclude_allergens ?? undefined,
+            maxPriceInr: args.max_price ?? undefined,
+            minRating: args.min_rating ?? undefined,
+            maxEtaMin: args.max_eta_min ?? undefined,
+            minSpice: args.min_spice ?? undefined,
+            maxSpice: args.max_spice ?? undefined,
           },
           clock
         );
@@ -314,12 +314,12 @@ export function buildTwiggyMcpServer(
         "Add a dish to the user's cart after checking restaurant open status, diet/allergen safety, single-restaurant rule, and budget. Set allow_over_budget=true ONLY after explicit user consent. Set replace_cart=true ONLY after the user confirms replacing an existing restaurant's cart. Next step: call view_cart or preview_order.",
       inputSchema: z.object({
         dish_id: z.string().min(1).describe("Dish ID from search_restaurants or get_menu (e.g., D0001)."),
-        quantity: z.number().int().min(1).max(50).default(1).describe("Quantity to add (default 1)."),
-        budget_inr: z.number().positive().optional().describe("Request-level budget cap in INR."),
-        allow_over_budget: z.boolean().optional().describe("Set true ONLY after explicit user agreement to exceed budget."),
-        diet: DietEnum.optional().describe("Stricter request-level diet constraint saved on the cart."),
-        exclude_allergens: z.array(z.string()).optional().describe("Additional allergens saved on the cart."),
-        replace_cart: z.boolean().optional().describe("Set true ONLY after user agrees to clear items from another restaurant."),
+        quantity: z.number().int().min(1).max(50).nullish().describe("Quantity to add (default 1)."),
+        budget_inr: z.number().positive().nullish().describe("Request-level budget cap in INR."),
+        allow_over_budget: z.boolean().nullish().describe("Set true ONLY after explicit user agreement to exceed budget."),
+        diet: DietEnum.nullish().describe("Stricter request-level diet constraint saved on the cart."),
+        exclude_allergens: z.array(z.string()).nullish().describe("Additional allergens saved on the cart."),
+        replace_cart: z.boolean().nullish().describe("Set true ONLY after user agrees to clear items from another restaurant."),
       }),
       outputSchema: CartOutputSchema,
       annotations: {
@@ -335,12 +335,12 @@ export function buildTwiggyMcpServer(
           userId,
           {
             dishId: args.dish_id,
-            quantity: args.quantity,
-            budgetInr: args.budget_inr,
-            allowOverBudget: args.allow_over_budget,
-            diet: args.diet,
-            excludeAllergens: args.exclude_allergens,
-            replaceCart: args.replace_cart,
+            quantity: args.quantity ?? 1,
+            budgetInr: args.budget_inr ?? undefined,
+            allowOverBudget: args.allow_over_budget ?? undefined,
+            diet: args.diet ?? undefined,
+            excludeAllergens: args.exclude_allergens ?? undefined,
+            replaceCart: args.replace_cart ?? undefined,
           },
           clock
         );
@@ -411,7 +411,7 @@ export function buildTwiggyMcpServer(
       description:
         "Validate the cart (non-empty, open restaurant, safety checks, budget) and generate a short-lived confirmation_id bound to the cart snapshot. Always show the preview summary to the user and obtain explicit user confirmation before calling place_order.",
       inputSchema: z.object({
-        allow_over_budget: z.boolean().optional().describe("Set true ONLY if the user explicitly agreed to exceed their budget."),
+        allow_over_budget: z.boolean().nullish().describe("Set true ONLY if the user explicitly agreed to exceed their budget."),
       }),
       outputSchema: PreviewOutputSchema,
       annotations: {
@@ -424,7 +424,7 @@ export function buildTwiggyMcpServer(
       try {
         const userId = requireUserId(ctx.http?.authInfo);
         const preview = await previewOrder(userId, clock, {
-          allowOverBudget: args.allow_over_budget,
+          allowOverBudget: args.allow_over_budget ?? undefined,
         });
         return okResult({ preview });
       } catch (err) {
@@ -441,7 +441,7 @@ export function buildTwiggyMcpServer(
         "Finalize an order from a valid confirmation_id after explicit user consent. Never call without showing preview_order first and getting the user's explicit confirmation. Orders above ₹2,000 always fail the first call with HIGH_VALUE_CONFIRMATION_REQUIRED; ask the user for a second confirmation, then call place_order again with acknowledge_high_value=true.",
       inputSchema: z.object({
         confirmation_id: z.string().min(1).describe("Confirmation ID returned by preview_order."),
-        acknowledge_high_value: z.boolean().optional().describe("Set true ONLY on the second call after user explicitly confirms an order above ₹2,000."),
+        acknowledge_high_value: z.boolean().nullish().describe("Set true ONLY on the second call after user explicitly confirms an order above ₹2,000."),
       }),
       outputSchema: OrderOutputSchema,
       annotations: {
@@ -456,7 +456,7 @@ export function buildTwiggyMcpServer(
         const order = await placeOrder(
           userId,
           args.confirmation_id,
-          args.acknowledge_high_value,
+          args.acknowledge_high_value ?? undefined,
           clock
         );
         return okResult({ order });
@@ -473,7 +473,7 @@ export function buildTwiggyMcpServer(
       description:
         "Get live status and event history for an order. Defaults to the user's latest order if order_id is omitted.",
       inputSchema: z.object({
-        order_id: z.string().optional().describe("Optional order ID; omits to track the latest order."),
+        order_id: z.string().nullish().describe("Optional order ID; omits to track the latest order."),
       }),
       outputSchema: OrderOutputSchema,
       annotations: {
@@ -485,7 +485,7 @@ export function buildTwiggyMcpServer(
     async (args, ctx) => {
       try {
         const userId = requireUserId(ctx.http?.authInfo);
-        const order = await trackOrder(userId, args.order_id, clock);
+        const order = await trackOrder(userId, args.order_id ?? undefined, clock);
         return okResult({ order });
       } catch (err) {
         return errorResult(err);
@@ -500,7 +500,7 @@ export function buildTwiggyMcpServer(
       description:
         "Cancel an order if it is still in PLACED or ACCEPTED status. Defaults to the user's latest order if order_id is omitted. Confirm user intent before cancelling.",
       inputSchema: z.object({
-        order_id: z.string().optional().describe("Optional order ID; omits to cancel the latest order."),
+        order_id: z.string().nullish().describe("Optional order ID; omits to cancel the latest order."),
       }),
       outputSchema: OrderOutputSchema,
       annotations: {
@@ -512,7 +512,7 @@ export function buildTwiggyMcpServer(
     async (args, ctx) => {
       try {
         const userId = requireUserId(ctx.http?.authInfo);
-        const order = await cancelOrder(userId, args.order_id, clock);
+        const order = await cancelOrder(userId, args.order_id ?? undefined, clock);
         return okResult({ order });
       } catch (err) {
         return errorResult(err);

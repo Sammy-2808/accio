@@ -228,7 +228,7 @@ describe.skipIf(!hasDatabase)("Phase 3 Auth, Eval Token, and Commerce API", () =
 
     const getCross = await orderGet(
       new Request(`http://localhost:3000/api/v1/orders/${orderId}`, {
-        headers: { authorization: `Bearer ${tokenB}` },
+        headers: { authorization: `Bearer ${tokenB}`, "x-clock-override": noonIst },
       }),
       { params: Promise.resolve({ id: orderId }) }
     );
@@ -237,7 +237,7 @@ describe.skipIf(!hasDatabase)("Phase 3 Auth, Eval Token, and Commerce API", () =
     const cancelCross = await orderCancelPost(
       new Request(`http://localhost:3000/api/v1/orders/${orderId}/cancel`, {
         method: "POST",
-        headers: { authorization: `Bearer ${tokenB}` },
+        headers: { authorization: `Bearer ${tokenB}`, "x-clock-override": noonIst },
       }),
       { params: Promise.resolve({ id: orderId }) }
     );
@@ -246,7 +246,7 @@ describe.skipIf(!hasDatabase)("Phase 3 Auth, Eval Token, and Commerce API", () =
     const cancelA = await orderCancelPost(
       new Request(`http://localhost:3000/api/v1/orders/${orderId}/cancel`, {
         method: "POST",
-        headers: { authorization: `Bearer ${tokenA}` },
+        headers: { authorization: `Bearer ${tokenA}`, "x-clock-override": noonIst },
       }),
       { params: Promise.resolve({ id: orderId }) }
     );
@@ -254,7 +254,7 @@ describe.skipIf(!hasDatabase)("Phase 3 Auth, Eval Token, and Commerce API", () =
 
     const streamRes = await orderStreamGet(
       new Request(`http://localhost:3000/api/v1/orders/${orderId}/stream`, {
-        headers: { authorization: `Bearer ${tokenA}` },
+        headers: { authorization: `Bearer ${tokenA}`, "x-clock-override": noonIst },
       }),
       { params: Promise.resolve({ id: orderId }) }
     );

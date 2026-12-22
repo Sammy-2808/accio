@@ -81,7 +81,46 @@ export async function searchRestaurants(
     .from(restaurants)
     .where(eq(restaurants.city, profile.city));
 
-  const queryLower = filters.query?.trim().toLowerCase() ?? "";
+  const rawQueryLower = filters.query?.trim().toLowerCase() ?? "";
+  const spiceUpWords = new Set(["spicy", "teekha", "tikha", "hot", "mirchi"]);
+  const mildWords = new Set(["mild", "less spicy", "not spicy", "sweet"]);
+  const fillerQueries = new Set([
+    "food",
+    "anything",
+    "something",
+    "dish",
+    "dishes",
+    "meal",
+    "veg",
+    "vegetarian",
+    "jain",
+    "eggetarian",
+    "nonveg",
+    "non-veg",
+    "dinner",
+    "lunch",
+    "breakfast",
+    "snack",
+    "snacks",
+  ]);
+  const effectiveMinSpice =
+    filters.minSpice !== undefined
+      ? filters.minSpice
+      : spiceUpWords.has(rawQueryLower)
+        ? 3
+        : undefined;
+  const effectiveMaxSpice =
+    filters.maxSpice !== undefined
+      ? filters.maxSpice
+      : mildWords.has(rawQueryLower)
+        ? 2
+        : undefined;
+  const queryLower =
+    spiceUpWords.has(rawQueryLower) ||
+    mildWords.has(rawQueryLower) ||
+    fillerQueries.has(rawQueryLower)
+      ? ""
+      : rawQueryLower;
   const cuisineLower = filters.cuisine?.trim().toLowerCase() ?? "";
   const maxPricePaise =
     filters.maxPriceInr !== undefined ? inrToPaise(filters.maxPriceInr) : undefined;
@@ -171,10 +210,10 @@ export async function searchRestaurants(
       if (maxPricePaise !== undefined && d.pricePaise > maxPricePaise) {
         continue;
       }
-      if (filters.minSpice !== undefined && d.spiceLevel < filters.minSpice) {
+      if (effectiveMinSpice !== undefined && d.spiceLevel < effectiveMinSpice) {
         continue;
       }
-      if (filters.maxSpice !== undefined && d.spiceLevel > filters.maxSpice) {
+      if (effectiveMaxSpice !== undefined && d.spiceLevel > effectiveMaxSpice) {
         continue;
       }
 
