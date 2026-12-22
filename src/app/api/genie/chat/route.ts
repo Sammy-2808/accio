@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     const body = ChatRequestSchema.parse(rawBody);
 
     const reqOrigin = new URL(request.url).origin;
-    const appBaseUrl = (process.env.APP_URL || reqOrigin).replace(/\/+$/, "");
+    const appBaseUrl = reqOrigin.replace(/\/+$/, "");
     const mcpUrl = `${appBaseUrl}/mcp`;
     const mcpToken =
       authCtx.authType === "bearer" && authCtx.bearerToken
