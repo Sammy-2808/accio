@@ -11,19 +11,38 @@ async function sendGenieTurn(
   sessionId: string,
   messages: Array<{ id: string; role: "user" | "assistant"; parts: Array<{ type: "text"; text: string }> }>
 ): Promise<ParsedStreamResult> {
-  const res = await fetch(`${baseUrl}/api/genie/chat`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ id: sessionId, sessionId, messages }),
-  });
-  if (!res.ok) {
-    throw new Error(`Genie chat failed (${res.status}): ${await res.text()}`);
+  let raw = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`${baseUrl}/api/genie/chat`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ id: sessionId, sessionId, messages }),
+      });
+      if (!res.ok) {
+        throw new Error(`Genie chat failed (${res.status}): ${await res.text()}`);
+      }
+      const reader = res.body?.getReader();
+      if (reader) {
+        const dec = new TextDecoder();
+        raw = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          raw += dec.decode(value, { stream: true });
+        }
+        raw += dec.decode();
+      } else {
+        raw = await res.text();
+      }
+      break;
+    } catch (err) {
+      if (attempt === 1) throw err;
+    }
   }
-
-  const raw = await res.text();
   let text = "";
   let previewConfId: string | undefined;
   let orderId: string | undefined;
