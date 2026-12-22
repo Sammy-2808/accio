@@ -106,8 +106,8 @@ export async function runGenieStreamWithFallback(params: {
     maxRetries: number;
     timeoutMs: number;
   }> = [
-    { ...primary, maxRetries: 0, timeoutMs: 35_000 },
-    { ...fallback, maxRetries: 1, timeoutMs: 35_000 },
+    { ...primary, maxRetries: 0, timeoutMs: 22_000 },
+    { ...fallback, maxRetries: 1, timeoutMs: 30_000 },
   ];
 
   let lastErrorText = "Provider unavailable";
@@ -188,11 +188,11 @@ export async function runGenieStreamWithFallback(params: {
         reader.releaseLock();
       }
 
-      if (streamErrorText && i < attempts.length - 1) {
+      if ((streamErrorText || attemptText.trim().length === 0) && i < attempts.length - 1) {
         for (const id of openTextIds) {
           params.writer.write({ type: "text-end", id });
         }
-        lastErrorText = streamErrorText;
+        lastErrorText = streamErrorText ?? "Empty model response";
         accumulatedText += attemptText;
         if (latestStepMessages.length > workingMessages.length) {
           workingMessages = stripProviderMetadata(latestStepMessages);

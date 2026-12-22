@@ -14,6 +14,9 @@ import {
 } from "@/server/services/chat-service";
 import { createMcpToken } from "@/server/services/token-service";
 
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
 const ConfirmBodySchema = z.object({
   sessionId: z.string().min(1),
   confirmation_id: z.string().min(1),

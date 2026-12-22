@@ -24,6 +24,7 @@ import {
 import { createMcpToken } from "@/server/services/token-service";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const ChatRequestSchema = z.object({
   id: z.string().optional(),
