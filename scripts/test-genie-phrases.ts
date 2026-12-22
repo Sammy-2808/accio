@@ -98,10 +98,10 @@ async function main() {
     return out;
   }
 
-  await turn("add Kadai Paneer and Fruit Custard from a North Indian or Bengaluru restaurant");
+  await turn("add Kadai Paneer and Jeera Rice from Tadka Cafe 73");
   await turn("swap the paneer for something less spicy");
   await turn("make it two");
-  await turn("remove the custard");
+  await turn("remove the jeera rice");
   await turn("what's in my cart");
   await turn("yes");
   await turn("where is my order");
