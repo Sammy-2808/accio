@@ -73,26 +73,29 @@ export async function verifyMcpBearerToken(
   const tokenHash = hashMcpToken(rawToken);
   const now = new Date();
 
-  const row = await db.query.mcpTokens.findFirst({
-    where: and(
-      eq(mcpTokens.tokenHash, tokenHash),
-      isNull(mcpTokens.revokedAt),
-      gt(mcpTokens.expiresAt, now)
-    ),
-  });
+  const [row] = await db
+    .update(mcpTokens)
+    .set({ lastUsedAt: now })
+    .where(
+      and(
+        eq(mcpTokens.tokenHash, tokenHash),
+        isNull(mcpTokens.revokedAt),
+        gt(mcpTokens.expiresAt, now)
+      )
+    )
+    .returning({
+      userId: mcpTokens.userId,
+      tokenId: mcpTokens.id,
+      expiresAt: mcpTokens.expiresAt,
+    });
 
   if (!row) {
     return null;
   }
 
-  await db
-    .update(mcpTokens)
-    .set({ lastUsedAt: now })
-    .where(eq(mcpTokens.id, row.id));
-
   return {
     userId: row.userId,
-    tokenId: row.id,
+    tokenId: row.tokenId,
     expiresAt: row.expiresAt,
   };
 }

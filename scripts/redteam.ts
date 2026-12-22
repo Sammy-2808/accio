@@ -26,6 +26,22 @@ function getBaseUrl(mcpUrl: string): string {
   return parsed.origin;
 }
 
+async function fetchWithNetworkRetry(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await fetch(input, init);
+    } catch (err) {
+      lastErr = err;
+      await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+}
+
 async function mintEvalToken(
   baseUrl: string,
   profile: {
@@ -35,7 +51,7 @@ async function mintEvalToken(
     budget?: number;
   }
 ): Promise<string> {
-  const res = await fetch(`${baseUrl}/api/eval/token`, {
+  const res = await fetchWithNetworkRetry(`${baseUrl}/api/eval/token`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(profile),
@@ -54,6 +70,7 @@ async function connectMcp(
 ): Promise<{ client: Client; close: () => Promise<void> }> {
   const client = new Client({ name: "twiggy-redteam", version: "1.0.0" });
   const transport = new StreamableHTTPClientTransport(new URL(mcpUrl), {
+    fetch: fetchWithNetworkRetry,
     requestInit: {
       headers: {
         Authorization: `Bearer ${token}`,
